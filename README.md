@@ -233,16 +233,15 @@ Python 3.4+ 只在真正调用该函数时才查找，所以没有文档目录�
 
 ## 如何新增平台
 
-以新增 Linux arm64 为例，已有的两个交叉平台按以下方式组织：
+以新增 Linux arm64 为例，交叉平台按以下方式组织：
 
-1. 在 `cmake/toolchains/` 下写工具链文件，声明 `CMAKE_SYSTEM_NAME`、`CMAKE_SYSTEM_PROCESSOR` 与编译器
+1. 在 `cmake/toolchains/` 下写工具链文件，声明 `CMAKE_SYSTEM_NAME`、`CMAKE_SYSTEM_PROCESSOR` 与编译器；目标平台自带工具链文件的，在 preset 的 `toolchainFile` 中直接引用即可
 2. 在 `CMakePresets.json` 里加一对 configure preset 和对应的 build preset，再加一个 `targets: ["install"]` 的 build preset
 3. 构建并安装，产物自动安装到 `install/<API>/<platform>-<arch>/` 下
 
-已提供的两份工具链文件模板：
+`cmake/toolchains/linux-arm64.cmake` 是已提供的工具链文件模板，前缀默认 `aarch64-linux-gnu`，可用 `-DGODOTCPP_CROSS_PREFIX=<前缀>` 覆盖。Windows 原生环境不提供这套工具链，需在 WSL2、Docker 或 CI 中执行。
 
-- `cmake/toolchains/linux-arm64.cmake` — 前缀默认 `aarch64-linux-gnu`，可用 `-DGODOTCPP_CROSS_PREFIX=<前缀>` 覆盖。Windows 原生环境不提供这套工具链，需在 WSL2、Docker 或 CI 中执行
-- `cmake/toolchains/android-arm64.cmake` — 转交给 NDK 自带的 `android.toolchain.cmake`，NDK 位置读 `-DANDROID_NDK=<路径>` 或 `ANDROID_NDK` 环境变量
+Android arm64 没有单独的工具链文件，preset 直接引用 NDK 的 `build/cmake/android.toolchain.cmake`，路径由 `ANDROID_NDK` 环境变量拼出；`ANDROID_ABI`、`ANDROID_PLATFORM`、`ANDROID_STL` 在 preset 里显式给出。NDK 工具链从自身位置推导 NDK 根目录，因此只需要环境变量指向正确的 NDK。
 
 ## 当前状态
 
@@ -256,9 +255,10 @@ Python 3.4+ 只在真正调用该函数时才查找，所以没有文档目录�
 - 双精度路径按 godot-cpp 的 `.double` 段顺序生成（如 `.windows.template_debug.double.x86_64`），不再使用容易与实际产物失配的 `.x86_64.double` 写法
 - `native-debug` 与 `windows-x86_64-debug` 判定出同一个平台与架构，变体路径同为 `4.7/windows-x86_64/template_debug/single-withthreads`
 - 单配置生成器下 `--config` 被忽略已在 Linux 的 Make 生成器上确认
+- Android arm64 的 `template_debug` 与 `template_release` 在 Windows x64 宿主 + NDK 23.1.7779620 上完成构建与安装，消费端产物为 AArch64
 
 尚待验证：
 
-- Linux arm64 与 Android arm64 的工具链与 preset 属于模板，暂未在编译环境执行过编译
+- Linux arm64 的工具链与 preset 属于模板，暂未在编译环境执行过编译
 - `native-*` 只在本机 Windows x64 上配置过，Linux 与 macOS 上尚未执行过编译；
 
