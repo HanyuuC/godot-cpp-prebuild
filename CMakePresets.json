@@ -12,10 +12,18 @@
       }
     },
     {
+      "name": "native",
+      "hidden": true,
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
       "name": "native-debug",
       "displayName": "本机 / template_debug",
       "description": "不声明生成器与架构，由 CMake 取本机默认生成器，此时产物的平台与架构与本机相同",
-      "inherits": "base",
+      "inherits": "native",
       "cacheVariables": {
         "GODOTCPP_TARGET": "template_debug",
         "CMAKE_BUILD_TYPE": "RelWithDebInfo"
@@ -25,7 +33,7 @@
       "name": "native-release",
       "displayName": "本机 / template_release",
       "description": "不声明生成器与架构，由 CMake 取本机默认生成器，此时产物的平台与架构与本机相同",
-      "inherits": "base",
+      "inherits": "native",
       "cacheVariables": {
         "GODOTCPP_TARGET": "template_release",
         "CMAKE_BUILD_TYPE": "Release"
