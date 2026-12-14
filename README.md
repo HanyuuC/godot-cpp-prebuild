@@ -37,23 +37,25 @@ install/
 
 ## 快速开始
 
-godot-cpp 作为 git submodule 放在 `godot-cpp/`，执行 `git submodule update --init` 进行 submodule 初始化
+godot-cpp 作为 git submodule 放在 `godot-cpp/`，执行 `git submodule update --init` 进行 submodule 初始化。
 
 需要构建本机平台与架构的产物时，使用 `native-debug` / `native-release`。native 与交叉编译相对，指目标平台与架构由本机环境决定；两个预设都不声明生成器、架构与工具链，配置时由 CMake 取本机默认生成器，平台与架构再从生成器提供的系统名与处理器名归一化得出。
 
-Windows x64 上的产物落在 `install/4.7/windows-x86_64/`，Linux arm64 上的产物落在 `install/4.7/linux-arm64/`。
+Windows 主机上直接用 `native-debug` / `native-release` 构建本机产物，安装到 `install/4.7/windows-x86_64/`；其他宿主同理，目录中的平台与架构取自宿主机。
 
 ```bash
 cmake --workflow --preset native-debug
 cmake --workflow --preset native-release
 ```
 
-指定平台与架构时用对应平台的 preset，例如在 Windows x64 上构建并安装全部常用变体，每个 workflow preset 内部依次完成配置、构建、安装三步：
+指定平台与架构时用对应平台的 preset，例如构建并安装 Linux arm64 与 Android arm64 产物，每个 workflow preset 内部依次完成配置、构建、安装三步：
 
 ```bash
-cmake --workflow --preset windows-x86_64-debug
-cmake --workflow --preset windows-x86_64-release
+cmake --workflow --preset linux-arm64-release
+cmake --workflow --preset android-arm64-debug
 ```
+
+Android 预设需要 `ANDROID_NDK` 环境变量指向 NDK 根目录，并需要 `ninja` 在 PATH 中。
 
 查看可用的 preset：
 
@@ -77,12 +79,12 @@ cmake --list-presets=all
 preset 只区分平台和 target，精度与线程特性沿用默认值 `single` 和 `ON`。需要其它组合时改用 configure、build、install 三阶段命令形式，在configure 阶段追加 `-D` 设置值，例如 double 浮点精度变体：
 
 ```bash
-cmake --preset windows-x86_64-debug "-DGODOTCPP_PRECISION=double"
-cmake --build --preset windows-x86_64-debug
-cmake --build --preset windows-x86_64-debug-install
+cmake --preset native-debug "-DGODOTCPP_PRECISION=double"
+cmake --build --preset native-debug
+cmake --build --preset native-debug-install
 ```
 
-新变体安装到 `install/4.7/windows-x86_64/template_debug/double-withthreads/`，与既有的 `single-withthreads` 并存。
+在 Windows 主机上，新变体安装到 `install/4.7/windows-x86_64/template_debug/double-withthreads/`，与既有的 `single-withthreads` 并存。
 
 ## 预编译配置项
 
@@ -252,13 +254,12 @@ Android arm64 没有单独的工具链文件，preset 直接引用 NDK 的 `buil
 - 找不到匹配的变体时会列出已有的变体
 - `target_doc_sources` 完成从 XML 到内嵌 C++ 源的生成与编译
 - `godotcpp_extension` 替换 hello 工程原有的手写输出配置，生成的 `.gdextension` 与二进制产物路径一致；自定义 `NAME` / `ENTRY_SYMBOL` / `RELOADABLE ON` / `VARIANTS` 的参数组合在临时消费工程中配置与构建通过
-- 双精度路径按 godot-cpp 的 `.double` 段顺序生成（如 `.windows.template_debug.double.x86_64`），不再使用容易与实际产物失配的 `.x86_64.double` 写法
-- `native-debug` 与 `windows-x86_64-debug` 判定出同一个平台与架构，变体路径同为 `4.7/windows-x86_64/template_debug/single-withthreads`
+- 双精度路径按 godot-cpp 的 `.double` 段顺序生成（如 `.windows.template_debug.double.x86_64`）
 - 单配置生成器下 `--config` 被忽略已在 Linux 的 Make 生成器上确认
 - Android arm64 的 `template_debug` 与 `template_release` 在 Windows x64 宿主 + NDK 23.1.7779620 上完成构建与安装，消费端产物为 AArch64
 
 尚待验证：
 
 - Linux arm64 的工具链与 preset 属于模板，暂未在编译环境执行过编译
-- `native-*` 只在本机 Windows x64 上配置过，Linux 与 macOS 上尚未执行过编译；
+- `native-*` 只在本机 Windows x64 上配置过，Linux 与 macOS 上尚未执行过编译。
 
